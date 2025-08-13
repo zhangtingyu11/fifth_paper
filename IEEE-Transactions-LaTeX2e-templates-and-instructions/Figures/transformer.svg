@@ -1,0 +1,587 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 210 297"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="overview.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.5332452"
+     inkscape:cx="878.20265"
+     inkscape:cy="673.40827"
+     inkscape:window-width="2880"
+     inkscape:window-height="1514"
+     inkscape:window-x="-11"
+     inkscape:window-y="396"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="图层 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.163635;stroke-opacity:1"
+       id="rect1"
+       width="36.707352"
+       height="17.672022"
+       x="24.841883"
+       y="103.91172" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8"
+       width="35.245274"
+       height="17.918243"
+       x="67.73143"
+       y="103.66927" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5"
+       width="35.245274"
+       height="17.918243"
+       x="95.256607"
+       y="74.559898" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7"
+       width="35.245274"
+       height="17.918243"
+       x="46.271984"
+       y="74.962402" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-2"
+       width="35.245274"
+       height="17.918243"
+       x="112.48549"
+       y="192.21436" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-2-6"
+       width="35.245274"
+       height="17.918243"
+       x="65.316246"
+       y="191.81184" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-9"
+       width="35.245274"
+       height="17.918243"
+       x="70.408264"
+       y="50.735935" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-9-1"
+       width="35.245274"
+       height="17.918243"
+       x="256.6524"
+       y="-11.448254" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="28.283991"
+       y="114.34856"
+       id="text1"><tspan
+         sodipodi:role="line"
+         id="tspan1"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="28.283991"
+         y="114.34856">initial_query（全0）</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="76.118477"
+       y="114.88288"
+       id="text1-1"><tspan
+         sodipodi:role="line"
+         id="tspan1-7"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="76.118477"
+         y="114.88288">当前自车运动</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-77"
+       width="35.245274"
+       height="17.918243"
+       x="250.89099"
+       y="34.783836" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="259.27805"
+       y="45.997444"
+       id="text1-1-33"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-5"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="259.27805"
+         y="45.997444">当前自车运动</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.163635;stroke-opacity:1"
+       id="rect1-1"
+       width="36.707352"
+       height="17.672022"
+       x="89.008873"
+       y="214.31599" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-9"
+       width="35.245274"
+       height="17.918243"
+       x="131.89842"
+       y="214.07355" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="92.450981"
+       y="224.75284"
+       id="text1-8"><tspan
+         sodipodi:role="line"
+         id="tspan1-6"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="92.450981"
+         y="224.75284">memory query</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="138.04213"
+       y="224.94203"
+       id="text1-1-5"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-0"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="138.04213"
+         y="224.94203">memory自车运动</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="60.396103"
+       y="84.690369"
+       id="text1-1-3"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="60.396103"
+         y="84.690369">MLN</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-8"
+       width="35.245274"
+       height="17.918243"
+       x="230.8983"
+       y="12.961576" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-8-0"
+       width="35.245274"
+       height="17.918243"
+       x="276.59351"
+       y="12.355282" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="245.02243"
+       y="22.689543"
+       id="text1-1-3-2"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-6"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="245.02243"
+         y="22.689543">MLN</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="284.2547"
+       y="23.198769"
+       id="text1-1-3-2-9"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-6-4"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="284.2547"
+         y="23.198769">时间embedding</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-8-0-1"
+       width="35.245274"
+       height="17.918243"
+       x="300.99249"
+       y="-12.516691" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="308.65369"
+       y="-1.6732054"
+       id="text1-1-3-2-9-4"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-6-4-3"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="308.65369"
+         y="-1.6732054">memory位置编码</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="126.31427"
+       y="202.12619"
+       id="text1-1-3-0"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-9"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="126.31427"
+         y="202.12619">MLN</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="101.94553"
+       y="84.795052"
+       id="text1-1-3-4"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="101.94553"
+         y="84.795052">memory query</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5-4"
+       width="35.245274"
+       height="17.918243"
+       x="225.29297"
+       y="81.595573" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="231.9819"
+       y="91.830727"
+       id="text1-1-3-4-0"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-7"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="231.9819"
+         y="91.830727">reference points</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5-4-5"
+       width="35.245274"
+       height="17.918243"
+       x="186.26526"
+       y="81.468674" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5-4-5-7"
+       width="35.245274"
+       height="17.918243"
+       x="207.56064"
+       y="58.829021" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5-4-5-7-2"
+       width="35.245274"
+       height="17.918243"
+       x="208.3186"
+       y="34.303082" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="182.08264"
+       y="91.703827"
+       id="text1-1-3-4-0-4"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-7-2"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="182.08264"
+         y="91.703827">denoising reference points</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="217.30951"
+       y="68.193817"
+       id="text1-1-3-4-0-4-6"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-7-2-5"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="217.30951"
+         y="68.193817">位置编码</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="221.55408"
+       y="45.132641"
+       id="text1-1-3-4-0-4-6-6"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-7-2-5-0"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="221.55408"
+         y="45.132641">MLP</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="81.56192"
+       y="60.12598"
+       id="text1-1-3-4-4"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="81.56192"
+         y="60.12598">concat</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-9-87"
+       width="35.245274"
+       height="17.918243"
+       x="280.6994"
+       y="-32.698433" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="291.85306"
+       y="-23.308388"
+       id="text1-1-3-4-4-7"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-8"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="291.85306"
+         y="-23.308388">concat</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="269.92856"
+       y="-1.8116941"
+       id="text1-1-3-4-4-40"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-61"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="269.92856"
+         y="-1.8116941">相加</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-9-8"
+       width="35.245274"
+       height="17.918243"
+       x="90.153114"
+       y="171.19821" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="101.30677"
+       y="180.58826"
+       id="text1-1-3-4-4-49"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-6"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="101.30677"
+         y="180.58826">concat</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="82.985222"
+       y="43.80838"
+       id="text1-1-3-4-4-4"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-2"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="82.985222"
+         y="43.80838">query</tspan></text>
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="M 36.928753,103.96997 V 82.313155 l 9.577317,0"
+       id="path1" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="M 86.627262,103.71112 V 82.744566 h -5.26321"
+       id="path2" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="M 63.072239,74.720327 V 58.24044 h 7.679111"
+       id="path3" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="M 113.37472,74.3752 V 59.44839 h -7.76539"
+       id="path4" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="m 87.748929,50.906457 v -6.12603"
+       id="path5" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="292.83826"
+       y="-40.155209"
+       id="text1-1-3-4-4-4-1"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-2-0"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="292.83826"
+         y="-40.155209">query位置编码</tspan></text>
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="m 297.60195,-33.057129 v -6.12603"
+       id="path5-7"
+       sodipodi:nodetypes="cc" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="102.14463"
+       y="163.77451"
+       id="text1-1-3-4-4-4-2"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-2-9"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="102.14463"
+         y="163.77451">key, value</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="247.83546"
+       y="261.75235"
+       id="text1-1-3-4-4-4-2-5"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-2-9-8"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="247.83546"
+         y="261.75235">cross attn的key value</tspan></text>
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="m 106.90834,170.87258 v -6.12603"
+       id="path5-1"
+       sodipodi:nodetypes="cc" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="m 253.58339,259.89195 v -6.12603"
+       id="path5-1-9"
+       sodipodi:nodetypes="cc" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="76.561737"
+       y="202.33389"
+       id="text1-1-3-4-4-4-3"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-2-8"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="76.561737"
+         y="202.33389">query</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-8-0-1-9"
+       width="35.245274"
+       height="17.918243"
+       x="274.2814"
+       y="212.29008" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="281.9426"
+       y="223.13358"
+       id="text1-1-3-2-9-4-9"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-6-4-3-2"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="281.9426"
+         y="223.13358">memory位置编码</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5-4-55"
+       width="35.245274"
+       height="17.918243"
+       x="235.51064"
+       y="235.65102" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="242.19957"
+       y="245.88615"
+       id="text1-1-3-4-0-3"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-7-3"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="242.19957"
+         y="245.88615">编码后的图像特征</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5-4-5-3"
+       width="35.245274"
+       height="17.918243"
+       x="196.48293"
+       y="235.52409" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-5-4-5-7-7"
+       width="35.245274"
+       height="17.918243"
+       x="217.77831"
+       y="212.88445" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="199.37544"
+       y="246.79465"
+       id="text1-1-3-4-0-4-3"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-7-2-8"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="199.37544"
+         y="246.79465">anchor点位置编码</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="227.52718"
+       y="222.24925"
+       id="text1-1-3-4-0-4-6-0"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-7-2-5-8"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="227.52718"
+         y="222.24925">位置编码</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.161456;stroke-opacity:1"
+       id="rect1-8-7-9-87-6"
+       width="35.245274"
+       height="17.918243"
+       x="247.60342"
+       y="188.31192" />
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="258.75708"
+       y="197.70198"
+       id="text1-1-3-4-4-7-8"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-8-1"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="258.75708"
+         y="197.70198">concat</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:3.175px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:none;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       x="259.74228"
+       y="180.85516"
+       id="text1-1-3-4-4-4-1-9"><tspan
+         sodipodi:role="line"
+         id="tspan1-7-2-3-1-2-0-7"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         x="259.74228"
+         y="180.85516">key value位置编码</tspan></text>
+    <path
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.264583;stroke-opacity:1"
+       d="m 264.50598,187.95324 v -6.12603"
+       id="path5-7-2"
+       sodipodi:nodetypes="cc" />
+  </g>
+</svg>

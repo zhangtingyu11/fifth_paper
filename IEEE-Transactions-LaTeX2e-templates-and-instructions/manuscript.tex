@@ -1,0 +1,660 @@
+\documentclass[lettersize,journal]{IEEEtran}
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{bm}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs} % For professional table rules
+\usepackage{amsmath}  % For mathematical symbols
+
+\usepackage{cite}
+\usepackage{siunitx} % For proper unit formatting
+\usepackage{amsmath} % For mathematical notation
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+% updated with editorial comments 8/9/2021
+
+\begin{document}
+
+\title{Dynamic Reference Meets Dynamic Denoising: Enhancing StreamPETR for Multi-View 3D Object Detection}
+
+\author{Tingyu Zhang, Xinyu Yang, Zhigang Liang, Yanzhao Yang, and Jian Wang
+\thanks{Corresponding author: Jian Wang}
+\thanks{Tingyu Zhang, Zhigang Liang, Yanzhao Yang and Jian Wang are with College of Computer Science and Technology, Jilin University, Changchun, China}
+\thanks{Xinyu Yang is with Automotive safety and Simulation Test Department, China Automotive Innovation Corporation, Nanjing, China}}
+
+% The paper headers
+\markboth{}
+{Tingyu Zhang, Xinyu Yang, Zhigang Liang, Yanzhao Yang, Jian Wang:
+	Dynamic Query Meets Dynamic Denoising: Enhancing StreamPETR for Multi-View 3D Object Detection}
+
+
+% Remember, if you use this you must call \IEEEpubidadjcol in the second
+% column for its text to clear the IEEEpubid mark.
+
+\maketitle
+
+\begin{abstract}
+Multi-view 3D object detection has emerged as a critical component in autonomous driving systems, with Transformer-based methods demonstrating particular effectiveness in processing multi-camera inputs for 3D bounding box prediction. Current approaches exhibit two significant limitations: contemporary 3D detectors maintain static reference point formulations that preclude iterative refinement during training, while existing ground truth (GT) denoising strategies suffer from correspondence confusion when adjacent GT boxes (e.g., parked vehicles) undergo random noise perturbations. 
+To address these challenges, we introduce two fundamental innovations: a dynamic reference points mechanism enabling hierarchical representation updates across decoder layers, and a spatially-adaptive denoising approach that constrains noise magnitudes according to GT spatial distributions. Our experimental results establish new state-of-the-art performance on the nuScenes benchmark, achieving a significant 1.5{\%} NDS improvement over StreamDETR while demonstrating particular robustness in complex scenarios involving dense object arrangements.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-View 3D Object Detection, Dynamic Queries, GT Denoising, Autonomous Driving
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{M}{ulti}-view 3D object detection~\cite{streampetr, bevdepth, far3D, fbbev} has emerged as a critical task in autonomous driving, enabling vehicles to perceive and understand complex 3D environments from multiple camera inputs. By leveraging surround-view imagery, modern vision-based systems aim to achieve accurate 3D localization and recognition without relying on expensive LiDAR sensors. Recent advances in Transformer-based~\cite{transformer} architectures have significantly improved the performance of multi-camera 3D detection, demonstrating promising results on benchmarks like nuScenes~\cite{nuscenes}. However, despite these advancements, existing methods still face fundamental challenges in effectively modeling temporal dynamics and handling ambiguous object relationships in crowded scenes.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=1.0\linewidth]{Figures/performance.png}
+	\caption{Performance Evaluation of Methods on the nuScenes Test Dataset. As illustrated in the radar chart, data points closer to the edges indicate better performance.}
+	\label{fig:performance}
+\end{figure}
+
+While significant progress has been made in monocular 3D object detection for autonomous driving systems~\cite{fcos3D, DD3D}, these single-camera approaches face fundamental limitations when extended to multi-camera setups. Simply applying monocular methods to each view independently and merging predictions through post-processing techniques fails to capture critical cross-view geometric relationships. This inherent limitation has driven increasing research interest in end-to-end multi-view 3D detection frameworks.
+The core challenge lies in effectively integrating multi-perspective information. Current approaches bifurcate into two paradigms: (1) BEV-based methods that employ lift-splat-shot (LSS) operations~\cite{lss} to transform multi-view images into a unified bird's-eye-view representation, and (2) PETR-series methods~\cite{petr, petrv2, streampetr} that adapt DETR~\cite{detr} architectures to automatically establish cross-view correspondences through learned query embeddings. Notably, StreamPETR~\cite{streampetr} advances this direction by incorporating temporal modeling, enabling camera-based methods to rival LiDAR performance.
+Our work focuses on the PETR-series paradigm due to its dual advantages: (1) eliminating heuristic post-processing like non-maximum suppression (NMS) through end-to-end query-based detection, and (2) inherently modeling cross-view relationships via attention mechanisms. This approach provides a principled solution to multi-view fusion.
+
+StreamPETR~\cite{streampetr} represents a paradigm shift in PETR-series frameworks, achieving substantial performance advances through temporal modeling integration with the foundational PETR architecture. The operational paradigm of query-based detectors fundamentally depends on the symbiotic relationship between queries and their reference points, where queries acquire crucial spatial priors from these anchor positions. This intrinsic interdependence makes the reference point initialization strategy critically determinant of model performance. StreamPETR adopts a technical approach employing randomly initialized 3D reference points containing exclusively positional information.
+The resulting 3D reference points undergo positional encoding via sinusoidal embedding functions, with these encoded representations being injected into both query and key elements of the attention mechanism. A notable architectural constraint emerges from the static nature of these reference points throughout the training process - when their initialized positions substantially deviate from ground truth object locations, they impose inherent limitations on the model's predictive capability. Furthermore, the current implementation's reference points encapsulate solely positional information, contrasting with conventional anchor-based detectors where anchors inherently encode both positional and dimensional attributes (width, height, length).
+Motivated by the progressive refinements demonstrated in 2D DETR~\cite{detr} variants such as DAB-DETR~\cite{dab-detr}, we propose a transformative enhancement to the reference point formulation. By incorporating explicit dimensional into the reference points, we enable their dynamic update across decoder layers. This modification facilitates layer-wise geometric refinement through intermediate predictions, where each decoder layer's output informs the spatial and dimensional adjustments of reference points for subsequent layers. The proposed approach effectively transmutes static spatial priors into adaptive geometric representations that progressively align with target objects throughout the decoding process.
+
+Ground Truth (GT) denoising~\cite{dn-detr, petrv2} has become a prevalent technique in both 2D and 3D query-based detection frameworks, serving to enhance the model's ability to establish robust query correspondences. The methodology involves injecting controlled noise into GT bounding boxes, where these perturbed boxes are subsequently assigned as reference points. The model is then trained to recover the original GT boxes from these noisy inputs, thereby learning more discriminative feature representations. Conventional noise scaling strategies proportionally adjust perturbation magnitudes according to target object dimensions. While effective for isolated instances, this approach exhibits fundamental limitations in crowded scenarios, as demonstrated in Fig.~\ref{fig:denosing_problem}. Specifically, three critical issues emerge: (i) yaw angle variations can displace noisy reference points outside their corresponding GT boxes (Fig.~\ref{fig:sub_a}); (ii) spatial shifts may not preserve minimal distance to GT centers due to orientation effects (Fig.~\ref{fig:sub_b}); and (iii) environmental crowding compounds these challenges by introducing ambiguous proximity relationships (Fig.~\ref{fig:sub_c}).
+
+
+To address this challenge, we propose a spatially-adaptive denoising strategy that leverages inter-object spatial relationships for robust 3D detection. Specifically, we first sample noise vectors and rotate them according to the yaw angle of the corresponding ground-truth bounding box to ensure the perturbed points remain strictly inside the ground-truth box during denoising. Then, to establish unique correspondence between predicted boxes and ground-truth boxes, we calculate the minimum pairwise distance among all ground-truth boxes as a geometric constraint to eliminate matching ambiguity.
+
+
+In conclusion, the main contribution of our work can be listed below. 
+\begin{itemize}
+\item First, we introduce dynamic geometric-aware reference points that extend beyond traditional static positional priors. By incorporating both positional and dimensional attributes (width, height, length), our reference points enable layer-wise adaptive refinement throughout the decoder stages. This represents a significant departure from existing PETR-series methods where reference points remain fixed during training.
+
+\item Second, we propose a spatially-adaptive denoising strategy that resolves the ambiguity problem in crowded scenes. Our adaptive noise modulation mechanism dynamically adjusts perturbation magnitudes based on inter-object distances, ensuring that: (1) isolated objects maintain sufficient noise augmentation for robust learning, while (2) closely-spaced objects receive constrained noise to preserve clear spatial correspondences. This geometric-aware approach eliminates the pathological training cases observed in conventional dimension-proportional denoising methods.
+
+\item Extensive experiments conducted on the nuScenes dataset demonstrate that our proposed framework achieves state-of-the-art performance among camera-based approaches. As illustrated in Fig.~\ref{fig:performance}, the performance curves of our method consistently outperform and enclose those of all other competing methods.
+\end{itemize}
+
+
+\section{Related Work}
+\subsection{Multi-View 3D object detection}
+In recent years, multi-view 3D object detection has attracted significant research interest due to its cost-effectiveness compared to LiDAR-based approaches. Current methodologies in this field can be broadly categorized into two distinct types based on their feature representation strategies: Bird's Eye View (BEV) based methods and sparse-query based approaches. This classification reflects the fundamental differences in how these methods process and interpret visual data for 3D object detection tasks.
+
+BEV-based methods typically unify multi-camera inputs into a structured, LiDAR-like feature representation. The foundation of this paradigm was established by \textit{Lift-Splat-Shoot (LSS)}~\cite{lss}, which proposed a differentiable framework for lifting image features into 3D space and projecting them onto a BEV grid, enabling efficient multi-camera fusion. Building upon this, \textit{BEVDet}~\cite{bevdet} enhanced the pipeline through an exclusive data augmentation strategy and an improved Non-Maximum Suppression (NMS) mechanism, while \textit{BEVPoolv2}~\cite{bevpoolv2} optimized the view transformation process from an engineering perspective.
+For depth-aware supervision, \textit{BEVDepth}~\cite{bevdepth} and \textit{BEV-Stereo}~\cite{bevsteoro} achieved significant accuracy improvements by incorporating explicit depth estimation. \textit{FB-BEV}~\cite{fbbev} introduced a bidirectional view-transform that first projects image features onto dense BEV grids and then refines them through backward reprojection to image planes, resulting in sharper object boundaries.
+In temporal modeling, \textit{BEVDet4D}~\cite{bevdet4d} extended the framework by integrating temporal information from sequential frames. The seminal work \textit{BEVFormer}~\cite{bevformer} advanced spatio-temporal fusion through predefined grid-shaped BEV queries, which was further improved by \textit{BEVFormer-v2}~\cite{bevformerv2} via perspective-view proposal supervision. This innovation decoupled training from depth-specific backbones, allowing flexible integration of modern image encoders while achieving faster convergence and state-of-the-art performance on nuScenes.
+Recent approaches like \textit{SOLOFusion}~\cite{solofusion} and \textit{VideoBEV}~\cite{videobev} have further pushed the boundaries by exploiting long-term temporal information to enhance detection accuracy.
+
+The remarkable success of DETR in 2D object detection has inspired significant extensions of its sparse-query paradigm to 3D perception. \textit{DETR3D}~\cite{detr3d} pioneered this direction by establishing a novel interaction mechanism between 3D object queries and multi-camera 2D features through differentiable camera transformation matrices, effectively bridging 3D space with 2D observations. Subsequent work \textit{SparseBEV}~\cite{sparsebev} advanced this approach through two key innovations: (1) scale-adaptive self-attention that dynamically adjusts receptive fields based on object sizes, and (2) adaptive spatio-temporal sampling that optimizes feature extraction across temporal dimensions.
+For geometric representation enhancement, \textit{PETR}~\cite{petr} introduced a breakthrough 3D position-aware feature encoding scheme, where explicit 3D coordinate embeddings are integrated into image features through a transformer-based architecture. This framework was significantly extended by \textit{PETRv2}~\cite{petrv2}, which incorporated temporal modeling capabilities through advanced 3D positional embeddings (3D PE), enabling dynamic feature refinement across consecutive frames while maintaining spatial coherence.
+Temporal reasoning has seen particular innovation through \textit{StreamPETR}~\cite{streampetr}'s memory propagation mechanism, where object queries progressively aggregate and refine long-term historical information via a gated attention module. Parallel developments in \textit{Sparse4Dv2}~\cite{sparse4dv2} introduced a recurrent temporal fusion architecture that further improve the performance.
+
+In our work, wo focus on the sparse query-based methods, because it eliminate the need for post processing methods like NMS.
+
+
+\subsection{DETR-bsaed 2D object detection}
+The Detection Transformer (DETR) framework, first introduced by Carion et al.~\cite{detr}, revolutionized object detection by replacing traditional hand-crafted components with an end-to-end transformer architecture. While demonstrating promising results, the original DETR suffered from two main limitations: slow training convergence and suboptimal performance on small objects. Subsequent research has focused on addressing these challenges through various architectural innovations.
+
+A significant line of improvement involves dynamic query formulation. DAB-DETR (Dynamic Anchor Box DETR)~\cite{dab-detr} made notable progress by reformulating object queries as dynamic anchor boxes, enabling explicit positional awareness throughout the attention computation. This approach not only accelerated convergence but also improved localization accuracy. The success of DAB-DETR inspired several derivative works, including DN-DETR~\cite{dn-detr} which introduced denoising training to further stabilize the matching process.
+
+Parallel developments explored different aspects of the DETR architecture. Deformable DETR~\cite{deformable-detr} addressed computational complexity through deformable attention modules, while Conditional DETR~\cite{conditional detr} enhanced spatial reasoning via conditional spatial queries. Recent works like DINO-DETR~\cite{dino} have combined these innovations, achieving state-of-the-art performance through improved query formulation and contrastive denoising training.
+
+The evolution of DETR variants demonstrates a clear trend towards more sophisticated query design and training strategies. These advancements have progressively closed the performance gap with conventional detectors while maintaining the framework's end-to-end training advantage. Current research continues to explore the balance between computational efficiency and detection accuracy in transformer-based detection systems.
+
+Inspired by DAB-DETR, our work propose to introduce  dynamic geometric-aware reference points in 3D sparese query-based methods to make the model train better.
+
+
+\subsection{Ground Truth denoising technique}
+The concept of ground truth denoising has emerged as a powerful technique to enhance the training stability of detection transformers. DN-DETR~\cite{dn-detr} pioneered this approach by introducing a denoising training paradigm that feeds noised ground truth boxes along with their corresponding class labels as additional decoder inputs. This innovation effectively addresses the bipartite matching instability in original DETR frameworks by providing explicit positional references during training.
+
+Subsequent works have expanded this direction through various refinements. DINO-DETR~\cite{dino} advanced the denoising approach by incorporating both positive and negative noise samples, creating a contrastive learning framework that improves small object detection. Notably, it implemented a query denoising strategy that progressively reduces the noise magnitude during training, enabling smoother optimization.
+
+In 3D object detection, ground truth denoising is also broadly used to stablize the training process. PETR-v2~\cite{petrv2} extends query denoise of DN-DETR to accelerate convergence of 3D object detection. Far3D~\cite{far3D} proposes a range-modulated 3D denoising approach to address query error propagation and mitigate convergence issues in long-range tasks.
+
+However, both 2D and 3D query denoising constraint the noisy query to be in the original gt boxes and neglect the pair error in noisy nearby gt boxes. So our work propose to constraint the noise scale based on the distance between different gt boxes.
+
+\section{Methods}
+This section presents our technical contributions in three aspects. Section~\ref{sec:overview} introduces the overall architecture and key components of the proposed framework. Section~\ref{sec:dynamic_query} elaborates on our dynamic geometric-aware reference points, including its layer-wise propagation strategy. Finally, Section~\ref{sec:dynamic_denoising} analyzes the limitations of conventional ground truth denoising approaches and our corresponding solutions.
+\subsection{Overview}\label{sec:overview}
+The proposed framework processes an input sequence of $N$ images $\{I_i\}_{i=1}^N$ through three consecutive stages. First, each image $I_i$ undergoes feature extraction via a backbone network, producing corresponding feature representations $F_i \in \mathbb{R}^{C \times H \times W}$ with channel dimension $C$ and spatial dimensions $(H,W)$. These features are then processed by a Feature Pyramid Network (FPN)~\cite{fpn} to generate multi-scale feature maps $\{P_i^l\}_{l=1}^L$ across $L$ different levels. 
+
+For supervision, the multi-scale features drive two parallel detection heads: a 2D detection head provides auxiliary supervision, while the 3D detection head incorporates historical context through a memory queue mechanism adopted from StreamPETR~\cite{streampetr}. This memory queue maintains temporal features in a first-in-first-out (FIFO) buffer, enabling consistent 3D object detection across video frames while preserving real-time processing capabilities. The combined architecture leverages both spatial multi-scale features and temporal memory propagation for robust performance in streaming scenarios.
+\begin{figure*}
+	\centering
+	\includegraphics[width=0.7\linewidth]{Figures/overview}
+	\caption{Our model follows the StreamPETR~\cite{streampetr} pipeline, where multi-view images are processed through a backbone network and Feature Pyramid Network (FPN) to extract multi-scale features, which are then fed simultaneously into 2D and 3D detection heads for respective supervision. For 3D detection, historical features are retrieved from the memory queue for computation, with current results subsequently pushed back into the queue for future iterations (detailed 3D detection architecture discussed in Section~\ref{sec:dynamic_query} and Section~\ref{sec:dynamic_denoising}).}
+	\label{fig:overview}
+\end{figure*}
+
+
+\subsection{Dynamic 3D Query}\label{sec:dynamic_query}
+As detailed in Algorithm~\ref{alg:3D_detection_head}, the whole pipeline is similar to the StreamPETR. And the difference of our method is highlighted in red color. The whole pipeline is described as follows.
+\begin{figure}
+	\centering
+	\includegraphics[width=0.7\linewidth]{Figures/constraint}
+	\caption{Process of Dynamic Noise Generation.}
+	\label{fig:constraint}
+\end{figure}
+The proposed Propagation Transformer architecture operates through four consecutive processing phases. The initial phase performs temporal alignment by processing historical data from the memory buffer, which contains relative temporal offsets $\Delta t$, contextual embeddings $Q_c$, spatial coordinates $Q_p$, velocity vectors $v$, and egocentric transformation matrices $E$. This alignment procedure projects previous frame coordinates $Q_p^{t-N:t-1}$ to the current reference frame using ego-motion estimation, yielding adjusted positions $\tilde{Q}_p^{t-N:t-1}$ that are subsequently encoded through a positional embedding network $\psi$.
+
+Following coordinate transformation, motion characteristics are integrated into the historical queries through specialized layer normalization that incorporates dynamic state information $M = [\tilde{E}, \Delta t, v]$. The second phase constructs initial object queries by combining learnable prototype embeddings $[Q_{pe}^{init}, Q_c^{init}]$ with propagated features $[\tilde{Q}_{pe}^{t-1}, \tilde{Q}_c^{t-1}]$ from the preceding temporal instance.
+
+The core computational module consists of $L$ iterative refinement layers that implement dual attention mechanisms. Each of the $L$ iterative refinement layers first performs inter-temporal hybrid attention between the current queries $[Q_c^i,Q_{pe}^i]$ and the temporally enriched history $[\tilde{Q}_c^{\text{hybrid}},\tilde{Q}_{pe}^{\text{hybrid}}]$, then conducts cross-modal attention to the image features $[F_{2d}^t,F_{3d\_pe}^t]$ via the 3-D positional encoding $F_{3d\_pe}^t$. The resulting query features are fed to a regression branch that predicts the offset between the ground-truth box and the current reference point; the reference is then updated and its positional encoding is recomputed, enabling progressive geometric refinement across all decoder layers.
+
+The final processing stage generates detection predictions through a dedicated output module, followed by selective retention of high-confidence observations in the memory buffer $X$ based on classification metrics. This comprehensive architecture enables robust spatiotemporal reasoning while maintaining computational efficiency throughout the video sequence.
+
+The proposed approach incorporates the predicted offsets from each decoder layer into the loss computation framework. The primary objective is to minimize the discrepancy between reference points and their corresponding ground truth positions. 
+Traditional implementations that define reference points solely through 3D coordinates face a fundamental limitation: these static reference points remain immutable throughout the decoder's iterative refinement process. Conceptually analogous to anchor points in anchor-based detection systems, these reference points may initially reside at considerable distances from their target positions. 
+Where conventional methods impose the challenging requirement of directly learning these potentially large offsets at every decoder layer, our methodology adopts a more gradual optimization strategy. The system progressively guides the model toward the target through successive refinement steps, implementing a curriculum-style learning approach that proves more effective in practice. This incremental adjustment process demonstrates superior convergence behavior compared to the abrupt correction demands of the baseline method.
+
+
+
+\begin{algorithm}[!t]
+	\caption{Dynamic Geometric-Aware Reference Points Updating}
+	\label{alg:3D_detection_head}
+	\begin{algorithmic}[1]
+		\REQUIRE Multi-view 2D features from streaming video $\mathbf{F}_{2d}=\{F_{2d}^{1},F_{2d}^{2},\cdots,F_{2d}^{T}\}$. A set of learnable reference points $Q_{p}^{init}$.
+		Memory queue of $N$ historical frames $\mathbf{X}=\{X^{t-N},\cdots,X^{t-2},X^{t-1}\}$. For each time stamp $t-k$, we maintain the query states with motion information, $X^{t-k}=\{\triangle t^{t-k},Q_{c}^{t-k},Q_{p}^{t-k},v^{t-k},E^{t-k}\}$.
+		\ENSURE 3D bounding boxes prediction with classification scores $\bm{b}^{t}=(x,y,z,l,w,h,\theta,v_{x},v_{y},cls)$.
+		\STATE $\bm{X} \leftarrow \emptyset$
+		\FOR{$t \in \bm{T}$}
+		\STATE \textbf{(1) Motion compensation}
+		\STATE $[\tilde{Q}_{p}^{t-N: t-1}, \tilde{E}_{t-N: t-1}^{t}] \leftarrow Ego\left([Q_{p}^{t-N: t-1}, E^{t-N: t-1}]\right)$
+		\STATE $\tilde{Q}_{pe}^{t-N: t-1} \leftarrow \psi(\tilde{Q}_{p}^{t-N: t-1})$
+		\STATE $\bm{M} \leftarrow [\tilde{E}_{t-N: t-1}^{t}, \triangle t^{t-N: t-1}, v^{t-N: t-1}]$
+		\STATE $\tilde{Q}_{pe}^{t-N: t-1} \leftarrow \text{MLN}(\tilde{Q}_{pe}^{t-N: t-1}, \bm{M})$
+		\STATE $\tilde{Q}_{c}^{t-N: t-1} \leftarrow \text{MLN}(Q_{c}^{t-N: t-1}, \bm{M})$
+		
+		\STATE \textbf{(2) Propagate query}
+		\STATE \textcolor{red}{$Q_p^0 \gets Q_p^{init}$}
+		\STATE \textcolor{red}{${Q_p^{t-1}}^{0} \gets {\tilde{Q}_p^{t-1}}$}
+		\STATE $Q_{pe}^{init} \leftarrow \psi(Q_{p}^{init})$
+		\STATE $Q_{c}^{init} \leftarrow \text{Zero\_Like}(Q_{pe}^{init})$
+		\STATE $Q_{pe}^{0} \leftarrow \text{Concat}([Q_{pe}^{init}, \tilde{Q}_{pe}^{t-1}])$
+		\STATE $Q_{c}^{0} \leftarrow \text{Concat}([Q_{c}^{init}, \tilde{Q}_{c}^{t-1}])$
+		\STATE \textbf{(3) Spatial-temporal interaction}
+		\FOR{$i \in L$}
+		\STATE $\tilde{{Q}}_{pe}^{hybrid} \gets \text{Concat}([{Q}_{pe}^{i}, \tilde{{Q}}_{pe}^{t-N:t-1}])$
+		\STATE $\tilde{{Q}}_{c}^{hybrid} \gets \text{Concat}([{Q}_{c}^{i}, \tilde{{Q}}_{c}^{t-N:t-1}])$
+		\STATE ${Q}_{c}^{i} \gets \text{Hybrid\_Attn}([{Q}_{c}^{i}, {Q}_{pe}, \tilde{{Q}}_{c}^{hybrid}, \tilde{{Q}}_{pe}^{hybrid}])$
+		\STATE ${Q}_{c}^{i+1} \gets \text{Cross\_Attn}([{Q}_{c}^{i}, {Q}_{pe}, {F}_{2d}^{t}, {F}_{3d\_pe}^{t}])$
+		
+		\STATE \textcolor{red}{$\bm{b}^t_i \gets \text{Head}(Q_c^{i+1})$}
+		\STATE \textcolor{red}{$Q_p^{i+1} \gets Q_p^i + \bm{b}^t_i$}
+		\STATE \textcolor{red}{${Q_p^{t-1}}^{i+1} \gets {Q_p^{t-1}}^{i} + \bm{b}^t_i$}
+		\STATE \textcolor{red}{${Q}_{pe}^{i+1} \gets \psi (Q_p^{i+1})$}
+		\STATE \textcolor{red}{${{Q}_{pe}^{t-1}}^{i+1} \gets \psi ({Q_p^{t-1}}^{i+1})$}
+		\STATE \textcolor{red}{${Q}_{pe}^{i+1} \gets \text{Concat}([Q_{pe}^{i+1}, {{Q}_{pe}^{t-1}}^{i+1}]))$}
+		\ENDFOR
+		
+		\STATE \textbf{(4) Update memory queue}
+		\STATE $\bm{b}^{t} \gets \text{Head}(\bm{Q}_{c}^{L})$
+		\STATE $\text{index} \gets \text{TopK}(\bm{b}^{t})$
+		\STATE $\bm{X}^{t} \gets \text{Gather}(\text{index})$
+		\STATE $\bm{X} \gets \{\bm{X}^{t-N+1}, \cdots, \bm{X}^{t-1}, \bm{X}^{t}\}$
+		\ENDFOR
+	\end{algorithmic}
+\end{algorithm}
+
+
+\subsection{Dynamic GT Denoising}\label{sec:dynamic_denoising}
+We analyze the ground truth denoising mechanism in StreamPETR as a representative example. The ground truth bounding box is parameterized as:
+\[
+\mathcal{B}_{gt} = (x_{gt}, y_{gt}, z_{gt}, l_{gt}, w_{gt}, h_{gt}, \theta_{gt}, v_{x,gt}, v_{y,gt})
+\]
+where $(x,y,z)$ denote the center position, $(l,w,h)$ represent dimensions, $\theta$ is the yaw angle, and $(v_x, v_y)$ indicate velocities in the respective axes.
+
+StreamPETR's reference point design focuses exclusively on positional attributes. The denoising process injects controlled noise constrained within the object's physical dimensions:
+
+\begin{equation}
+	\begin{aligned}
+		\mathbf{p}_{\text{noisy}} = \Big(
+		&x_{gt} + \epsilon_x \cdot l_{gt} \cdot \lambda, \\
+		&y_{gt} + \epsilon_y \cdot w_{gt}\cdot \lambda, \\
+		&z_{gt} + \epsilon_z \cdot h_{gt}\cdot \lambda \Big)
+	\end{aligned}
+\end{equation}
+
+where:
+\begin{itemize}
+	\item $\mathbf{p}_{\text{noisy}}$ is the noisy reference point
+	\item $\epsilon_x, \epsilon_y, \epsilon_z \sim \mathcal{U}(-1,1)$ are independent uniform random variables
+	\item $\lambda$ is the noise scale, in StreamPETR, it is set to be 0.5.
+\end{itemize}
+
+This formulation provides two one benefit, that is larger objects permit greater absolute noise magnitudes while maintaining relative scale.
+
+
+\begin{figure*}[!t]
+	\centering
+	\subfloat[]{\includegraphics[width=0.3\columnwidth]{Figures/denoising_problem_a.eps}\label{fig:sub_a}}
+	\hfill
+	\subfloat[]{\includegraphics[width=0.3\columnwidth]{Figures/denoising_problem_b.eps}\label{fig:sub_b}}
+	\hfill
+	\subfloat[]{\includegraphics[width=0.3\columnwidth]{Figures/denoising_problem_c.eps}\label{fig:sub_c}}
+	\caption{Problems of original (green dashed) denoising mechanisms in BEV space. 
+		Red dashed: GT box; Blue point: GT center; Red points: noisy references.}
+	\label{fig:denosing_problem}
+\end{figure*}
+
+
+
+
+The ground truth (GT) denoising strategy was originally developed for 2D object detection, where adding noise within the bounding box dimensions ensures that reference points remain inside the GT bounding box while accommodating natural dimensional variations. However, directly applying this approach to 3D object detection introduces challenges due to yaw rotation and significant scale variation across dimensions. In the nuScenes dataset, object dimensions span wide ranges: length varies from \SI{0.091}{\meter} to \SI{34.422}{\meter}, width from \SI{0.094}{\meter} to \SI{18.228}{\meter}, and height from \SI{0.218}{\meter} to \SI{0.096}{\meter}. This leads to imbalanced noise sensitivity, with the greatest probable shift in length and smallest in height, while width presents a special case where its noise scale differs significantly despite having a range comparable to length.
+
+The conventional approach exhibits three critical limitations when applied to 3D detection: (1) axis-aligned noise addition fails to guarantee containment within rotated GT boxes, (2) indiscriminate noise application induces nearest-center ambiguity in multi-object scenarios, and (3) uniform noise distribution creates cross-box interference where perturbed points from one object may lie closer to adjacent objects. These observations motivate our spatially-adaptive denoising strategy that must satisfy: \textbf{Dimensional Noise Consistency} to balance noise magnitudes across axes, \textbf{Bounding Box Containment} to guarantee points remain within arbitrarily oriented GT boxes, and \textbf{Minimum Distance Preservation} to ensure noisy points maintain smallest Euclidean distance to their original GT centers.
+
+
+Therefore, we propose to design a dedicated denoising technique specifically for 3D object detection, which must satisfy the following critical requirements:
+
+\begin{itemize}
+	\item \textbf{Dimensional Noise Consistency}: The noise magnitude should be balanced between width and length dimensions to maintain proportional disturbance across different axes. This ensures uniform learning signals for the model despite the inherent scale variation in 3D objects.
+	
+	\item \textbf{Bounding Box Containment}: The technique must guarantee that all perturbed reference points remain within their corresponding ground truth bounding boxes, even when accounting for arbitrary yaw rotations in 3D space.
+	
+	\item \textbf{Minimum Distance Preservation}: For any ground truth box center perturbed by noise, the resulting noisy point should maintain the smallest Euclidean distance to its original box center compared to all other ground truth boxes in the scene. This property is crucial for maintaining correct box associations during training.
+\end{itemize}
+
+
+To simultaneously fulfill these requirements, our solution combines yaw-aligned noise rotation with distance-aware magnitude restriction. The former ensures proper containment in rotated boxes through local coordinate transformation, while the latter preserves minimal distance relationships by deriving noise bounds from inter-GT distances. The complete procedure, formally specified in Algorithm~\ref{alg:corrected_denoising}.
+
+
+\begin{algorithm}[!t]
+	\caption{Rotation-Aware GT Denoising with Proper Constraints}
+	\label{alg:corrected_denoising}
+	\begin{algorithmic}[1]
+		\REQUIRE GT boxes $B = \{b_i\}$ with center $(x_i, y_i, z_i)$, dimensions $(l_i,w_i,h_i)$, yaw $\theta_i$
+		\ENSURE Noisy points $P = \{p_i\}$ strictly respecting rotated constraints
+		
+		\STATE Compute distance matrix $D_{ij} = \|c_i - c_j\|_2$ for all $i,j$
+		\FOR{each box $b_i \in B$}
+		\STATE $d_i \gets \min_{j\neq i} D_{ij}$ 
+		\STATE Sample $\eta_x \sim \mathcal{U}(-l_i/2, l_i/2)$
+		\STATE Sample $\eta_y \sim \mathcal{U}(-w_i/2, w_i/2)$
+		\STATE Sample $\eta_z \sim \mathcal{U}(-h_i/2, h_i/2)$
+		
+		\STATE $R_i \gets \begin{bmatrix}
+			\cos\theta_i & -\sin\theta_i & 0 \\
+			\sin\theta_i & \cos\theta_i & 0 \\
+			0 & 0 & 1
+		
+		\end{bmatrix}$ 
+		\STATE $(r_x,r_y,r_z)^T \gets Ri \cdot (\eta_x, \eta_y, \eta_z)^T $
+		\STATE $s = \frac{\sqrt{{r_x}^2 + {r_y}^2+{r_z}^2}}{d_i/2}$
+		\IF{$s > 1$}
+		\STATE Sample $c \sim \mathcal{U}(0, 1)$
+		\STATE $\eta_x = \eta_x * c / s$
+		\STATE $\eta_y = \eta_y * c / s$
+		\STATE $\eta_z = \eta_z * c / s$
+		\ENDIF
+		\STATE Sample $\eta_l \sim \mathcal{U}(-l_i/2, l_i/2)$
+		\STATE Sample $\eta_w \sim \mathcal{U}(-w_i/2, w_i/2)$
+		\STATE Sample $\eta_z \sim \mathcal{U}(-h_i/2, h_i/2)$
+
+		\STATE $\Delta p_{\text{local}} \gets (\eta_x, \eta_y, \eta_z, \eta_l, \eta_w, \eta_h)$
+		
+		\STATE $p_i \gets (x_i, y_i, z_i, l_i, w_i, h_i) + \Delta p_{\text{local}}$
+		\ENDFOR
+	\end{algorithmic}
+\end{algorithm}
+
+When the scaling factor $s > 1$,  the closest ground truth annotation ceases to align with its original reference position. This necessitates imposing a strict geometric constraint wherein all perturbed sample points must maintain a maximum displacement of $d_i/2$from their designated ground truth locations. The validity of this constraint stems from the fundamental property of rotational invariance in vector spaces - specifically, the preservation of vector magnitudes under arbitrary rotational transformations, as formally characterized in Equation~(\ref{verification_1}).
+
+\begin{equation}
+\label{verification_1}
+	{r_x}^2 + {r_y}^2 + {r_z}^2 \equiv {\eta_x}^2 + {\eta_y}^2 + {\eta_z}^2
+\end{equation}
+
+We can confirm that the distance to the original ground truth is less than $d_i / 2$ based on Equation~(\ref{verification_2}).
+\begin{equation}
+\begin{aligned}
+\label{verification_2}
+&\sqrt{{(\eta_x * c / s)}^2 + {(\eta_y * c / s)}^2 + {(\eta_z * c / s)}^2} \\
+=&c/s*\sqrt{{r_x}^2 + {r_y}^2 + {r_z}^2} \\
+=&c * d_i/2 \\
+\leq & d_i/2
+\end{aligned}
+\end{equation}
+
+We further illustrate the process in Fig.~ref{fig:constraint} for clarity. First, the noisy vector is sampled within the unrotated bounding box (denoted by the red point). Next, we apply a rotation to the noise based on the yaw angle, resulting in the transformed point (blue). In the third step, we compute the minimum distance to all ground-truth bounding boxes. Finally, we constrain the noise to lie within the green circle to ensure adherence to the distance threshold.
+
+
+
+\section{Experiment}
+\subsection{Dataset and Evaluation Metrics}
+The nuScenes dataset \cite{nuscenes} comprises 1000 scenes of 20-second duration with 2Hz annotations, featuring a 360° field-of-view camera rig and containing over 1.4 million 3D bounding boxes across 10 object categories: car, truck, bus, trailer, construction vehicle, pedestrian, motorcycle, bicycle, barrier, and traffic cone. Evaluation follows the official nuScenes benchmark protocol using three primary metrics: the NuScenes Detection Score (NDS), mean Average Precision (mAP), and five True Positive (TP) metrics. The NDS combines detection quality and error components through $\text{NDS} = \frac{1}{10}[5\text{mAP} + \sum_{\text{mTP}\in\mathcal{M}}(1-\min(1,\text{mTP}))]$ where $\mathcal{M} = \{\text{ATE}, \text{ASE}, \text{AOE}, \text{AVE}, \text{AAE}\}$. The mAP is computed with a 2-meter center distance threshold, while the TP metrics quantify specific error types: Average Translation Error (ATE), Average Scale Error (ASE), Average Orientation Error (AOE), Average Velocity Error (AVE), and Average Attribute Error (AAE).
+
+\subsection{Implementation Details}
+Our evaluation incorporates multiple backbone architectures including ResNet50~\cite{resnet}, ResNet101~\cite{resnet}, V2-99~\cite{v299}, and Vision Transformer (ViT)~\cite{vit}, each with distinct pre-training configurations. Consistent with established practices in the field~\cite{streampetr}, we benchmarked ResNet50 and ResNet101 models using both ImageNet~\cite{imagenet} and nuImages~\cite{nuscenes} pre-trained weights on the nuScenes validation set. For comprehensive evaluation, we extended our analysis to the nuScenes test set, employing V2-99 initialized with DD3D~\cite{dd3d} parameters and ViT-Large~\cite{vit} backbones. The ViT-Large implementation follows BEVFormerv2~\cite{bevformerv2} methodology, utilizing pre-training on combined Objects365~\cite{object365} and COCO~\cite{coco} datasets.
+
+
+Our model is trained using the AdamW optimizer~\cite{adamw} with a batch size of 8 and base learning rate of $2\times10^{-4}$ under cosine annealing scheduling. Following standard temporal 3D detection practice~\cite{streampetr}, we process only key frames during both training and inference without CBGS strategy~\cite{cbgs}, implemented on the StreamPETR framework~\cite{streampetr}. All models undergo 24-epoch training with PETR-style image/BEV augmentations~\cite{streampetr} and temporal augmentation via random frame skipping~\cite{bevformer}.
+
+\begin{table*}[htbp]
+	\centering
+	\resizebox{\textwidth}{!}{ % 全图宽度缩放
+		\begin{tabular}{|l|l|c|*{7}{c}|}
+			\toprule
+			\bfseries Method & \bfseries Backbone & \bfseries Input Size & \bfseries NDS$\uparrow$ & \bfseries mAP$\uparrow$ & \bfseries mATE$\downarrow$ & \bfseries mASE$\downarrow$ & \bfseries mAOE$\downarrow$ & \bfseries mAVE$\downarrow$ & \bfseries mAAE$\downarrow$ \\
+			\midrule
+			BEVDepth~\cite{bevdepth}  & ResNet50 & 256 × 704 & 0.475 & 0.351 & 0.639 & 0.267 & 0.479 & 0.428 & 0.198 \\
+			BEVPoolv2~\cite{bevpoolv2}  & ResNet50 & 256 × 704 & 0.526 & 0.406 & 0.572 & 0.275 & 0.463 & 0.275 & 0.188 \\
+			SOLOFusion~\cite{solofusion}  & ResNet50 & 256 × 704 & 0.534 & 0.427 & 0.567 & 0.274 & 0.511 & 0.252 & 0.181 \\
+			VideoBEV~\cite{videobev}  & ResNet50 & 256 × 704 & 0.535 & 0.422 & 0.564 & 0.276 & 0.440 & 0.286 & 0.198 \\
+			Sparse4Dv2~\cite{sparse4dv2}  & ResNet50 & 256 × 704 & 0.539 & 0.439 & 0.598 & 0.270 & 0.475 & 0.282 & \textbf{0.179} \\
+			StreamPETR~\cite{streampetr}  & ResNet50 & 256 × 704 & 0.540 & 0.432 & 0.581 & 0.272 & 0.413 & 0.295 & 0.195 \\
+			SparseBEV~\cite{sparsebev}  & ResNet50 & 256 × 704 & 0.545 & 0.432 & 0.606 & 0.274 & \textbf{0.387} & \textbf{0.251} & 0.186 \\
+			Ours & ResNet50 & 256 × 704 & \textbf{0.563} & \textbf{0.457} & \textbf{0.547} & \textbf{0.260} & 0.407 & 0.257 & 0.185 \\
+			\hline
+			StreamPETR*~\cite{streampetr}  & ResNet50 & 256 × 704 & 0.550 & 0.450 & 0.613 & 0.267 & 0.413 & 0.265 & 0.196 \\
+			SparseBEV*~\cite{sparsebev}  & ResNet50 & 256 × 704 & 0.558 & 0.448 & 0.581 & 0.271 & \textbf{0.373} & \textbf{0.247} & \textbf{0.190} \\
+			Ours* & ResNet50 & 256 × 704 & \textbf{0.575} & \textbf{0.479} & \textbf{0.525} & \textbf{0.257} & 0.410 & 0.256 & 0.193 \\
+			\hline
+			BEVDepth~\cite{bevdepth}  & ResNet101 & 512 × 1408 & 0.535 & 0.412 & 0.565 & 0.266 & 0.358 & 0.331 & 0.190 \\
+			SOLOFusion~\cite{solofusion}  & ResNet101 & 512 × 1408 & 0.582 & 0.483 & 0.503 & 0.264 & 0.381 & 0.246 & 0.207 \\
+			SparseBEV*~\cite{solofusion}  & ResNet101 & 512 × 1408 & 0.592 & 0.501 & 0.562 & 0.265 & 0.321 & 0.243 & 0.195 \\
+			StreamPETR*~\cite{streampetr}  & ResNet101 & 512 × 1408 & 0.592 & 0.504 & 0.569 & 0.262 & 0.315 & 0.257 & 0.199 \\
+			Sparse4Dv2*~\cite{sparse4dv2}  & ResNet101 & 512 × 1408 & 0.594 & 0.505 & 0.548 & 0.268 & 0.348 & 0.239 & \textbf{0.184} \\
+			Far3D*~\cite{far3D}  & ResNet101 & 512 × 1408 & 0.594 & 0.510 & 0.551 & 0.258 & 0.372 & 0.238 & 0.195 \\
+			Ours* & ResNet101 & 512 × 1408 & \textbf{0.621} & \textbf{0.538} & \textbf{0.490} & \textbf{0.249} & \textbf{0.305} & \textbf{0.236} & 0.196 \\
+			\hline
+			StreamPETR~\cite{streampetr}  & ViT-L & 320 × 800 & 0.609 & 0.530 & 0.564 & 0.255 & 0.302 & 0.240 & 0.207 \\
+			Ours & ViT-L & 320 × 800 &\textbf{0.632} & \textbf{0.546} & \textbf{0.457} & \textbf{0.239} & \textbf{0.297} & \textbf{0.226} & \textbf{0.194} \\
+			\bottomrule
+		\end{tabular}
+	}
+	\caption{Comparison on the nuScenes val set. ViT-L~\cite{vit} is pretrained on COCO~\cite{coco} and Objects365~\cite{object365}. * The backbone benefits from perspective pretraining~\cite{fcos3d}.}
+	\label{tab:nuscenes_val}
+\end{table*}
+
+
+\begin{table*}[htbp]
+	\centering
+	\resizebox{\textwidth}{!}{
+		\begin{tabular}{|l|l|c|*{7}{c}|}
+			\toprule
+			\bfseries Method & \bfseries Backbone & \bfseries Input Size & \bfseries NDS$\uparrow$ & \bfseries mAP$\uparrow$ & \bfseries mATE$\downarrow$ & \bfseries mASE$\downarrow$ & \bfseries mAOE$\downarrow$ & \bfseries mAVE$\downarrow$ & \bfseries mAAE$\downarrow$ \\
+			\midrule
+			BEVDepth [29] & V2-99 & 640 × 1600 & 0.600 & 0.503 & 0.445 & 0.245 & 0.378 & 0.320 & 0.126 \\
+			BEVStereo [28] & V2-99 & 640 × 1600 & 0.610 & 0.525 & 0.431 & 0.246 & 0.358 & 0.357 & 0.138 \\
+			SOLOFusion [49] & ConvNeXt-B & 640 × 1600 & 0.619 & 0.540 & 0.453 & 0.257 & 0.376 & 0.276 & 0.148 \\
+			FB-BEV [38] & V2-99 & 640 × 1600 & 0.624 & 0.537 & 0.439 & 0.250 & 0.358 & 0.270 & 0.128 \\
+			VideoBEV [13] & ConvNeXt-B & 640 × 1600 & 0.629 & 0.554 & 0.457 & 0.249 & 0.381 & 0.266 & 0.132 \\
+			BEVFormerv2 [65] & InternImage-XL [62] & 640 × 1600 & 0.634 & 0.556 & 0.456 & 0.248 & 0.317 & 0.293 & 0.123 \\
+			StreamPETR [60] & V2-99 & 640 × 1600 & 0.636 & 0.550 & 0.479 & 0.239 & 0.317 & 0.241 & 0.119 \\
+			SparseBEV [38] & V2-99 & 640 × 1600 & 0.636 & 0.556 & 0.485 & 0.244 & 0.332 & 0.246 & 0.117 \\
+			Sparse4Dv2 [36] & V2-99 & 640 × 1600 & 0.638 & 0.556 & 0.462 & 0.238 & 0.328 & 0.264 & \textbf{0.115} \\
+			Ours & V2-99 & 640 × 1600 & \textbf{0.656} & \textbf{0.572} & \textbf{0.401} & \textbf{0.237} & \textbf{0.312} & \textbf{0.233} & \textbf{0.115}\\
+			\bottomrule
+		\end{tabular}
+	}
+	\caption{Comparison on the nuScenes test set. ConvNeXt-B~\cite{convnextb} is pretrained on ImageNet-22K~\cite{imagenet}, while V2-99 is initialized from a DD3D~\cite{dd3d} backbone. The listed methods do not use future frames during training or testing.}
+	\label{tab:nuscenes_test}
+\end{table*}
+
+\subsection{Main Results}
+As demonstrated in Table~\ref{tab:nuscenes_val}, our method achieves consistent improvements across all tested resolutions and backbone architectures compared to the baseline StreamPETR~\cite{streampetr}. This performance gain validates our modifications to the StreamPETR pipeline.
+Specifically, when using the ResNet50 backbone, our approach outperforms the strong sparse query-based baseline SparseBEV~\cite{sparsebev} by 1.8\% NDS without perspective pretraining and 1.7\% NDS with pretraining. For the ResNet101 configuration, our method shows a 3.3\% NDS improvement over Far3D, which also incorporates denoising component modifications.
+
+We further evaluate our model's performance on the nuScenes test set using VoVNet-99~\cite{v299} as backbone architecture, initialized with DD3D~\cite{dd3d} pretrained weights and configured with an input resolution of $640 \times 1600$ pixels. The experimental results in Table~\ref{tab:nuscenes_test} demonstrate that our method achieves superior performance compared to existing approaches, showing consistent improvements across both evaluation metrics. Specifically, our approach outperforms StreamPETR by 2.0\% in mAP and 2.2\% in NDS, while also surpassing Sparse4Dv2 by 1.6\% in mAP and 1.8\% in NDS.
+
+\subsection{Ablation Studies}
+\subsubsection{Baseline}
+For ablation studies, we use a low resolution for fast training to verify the usage of each component. The baseline's resolution is $320 \times 800$ and the backbone is V2-99~\cite{v299}. All the ablation studies are conducted compared with this baseline.
+
+\subsubsection{Different Components of the pipeline}
+This section investigates the effectiveness of our two novel contributions: the \textbf{D}ynamic \textbf{G}eometric-aware \textbf{R}eference \textbf{P}oints (DGRP) mechanism for dynamic reference points updating, and the \textbf{S}patially-\textbf{A}daptive \textbf{D}enoising (SAD) strategy for constraint on denoising mechanism. We conduct thorough ablation studies to quantify their individual and synergistic impacts on model.
+
+\begin{table}[t]
+	\caption{Ablation Study of Different Model Components}
+	\label{tab:ablation_1}
+	\centering
+	\begin{tabular}{cc|cccc}
+		\toprule
+		DGRP & SAD & mAP$\uparrow$ & NDS$\uparrow$ & mATE$\downarrow$ & mASE$\downarrow$ \\
+		\midrule
+		& & 0.482 & 0.571 & 0.610 & 0.256 \\
+		\checkmark & & 0.493 & 0.580  & 0.577 & 0.247 \\
+		& \checkmark& 0.495 & 0.583 & 0.564 & 0.253 \\
+		\checkmark &\checkmark & 0.504 & 0.593 & 0.534 & 0.244  \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+When employing only the DGRP module, our denoising process incorporates object dimensional information but lacks the capability to adjust noise through bounding box rotation. Conversely, using solely the SAD component neglects dimensional priors entirely. 
+
+As demonstrated in Table~\ref{tab:ablation_1}, the denoising rectification mechanism significantly reduces the mean Average Translation Error (mATE), which we attribute to its ability to correct erroneous correspondences between predictions and ground truth. Furthermore, DGRP exhibits more pronounced improvements in mean Average Scale Error (mASE), suggesting that incorporating dimensional information at reference points provides valuable scale priors. The complementary integration of these components yields the optimal model performance.
+
+
+\subsubsection{The dynamic query components}
+In our method, we initially incorporate only object dimensions (length, width, and height) into the reference points, while deliberately excluding yaw (orientation) and velocity attributes. To investigate the impact of multi-attribute integration on model training, this section examines the effects of additionally incorporating yaw and velocity into the denoising process. Specifically, we adopt a controlled noise injection strategy: the denoising mechanism introduces \textbf{$\pm 50\%$} noise relative to the original yaw and velocity values during training.
+
+\begin{table}[t]
+	\caption{Ablation Study of Dynamic Query Components}
+	\label{tab:ablation_2}
+	\centering
+	\begin{tabular}{cccc|cccc}
+		\toprule
+		pos. & dim. & yaw & vel. & mAP$\uparrow$ & NDS$\uparrow$ & mATE$\downarrow$ & mASE$\downarrow$ \\
+		\midrule
+		\checkmark& & & & 0.495 & 0.583 & 0.564 & 0.253 \\
+		\checkmark& \checkmark&  & & \textbf{0.504} & \textbf{0.593} & \textbf{0.534} & \textbf{0.244} \\
+		\checkmark& & \checkmark& & 0.485 & 0.579 & 0.566 & 0.257 \\
+		\checkmark& &  &\checkmark & 0.490 & 0.575 & 0.591 & 0.256  \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
+
+As demostrated in Table~\ref{tab:ablation_2}, while incorporating reference points along with object dimensions (length, width, and height) improves 3D detection performance, further adding yaw (orientation) and velocity leads to degraded results. This may be attributed to several factors: 
+(1)~Dimensions are intrinsic, static geometric properties that directly guide box scaling, aligning well with the transformer’s attention mechanism for localization; 
+(2)~The yaw and velocity attributes in the nuScenes dataset exhibit significant distribution imbalances. Specifically, yaw angles demonstrate concentrated distributions around cardinal orientations (0\textdegree, 90\textdegree, 180\textdegree, and 270\textdegree), while the majority of instances possess low velocity values (typically below 1 m/s). The model tends to learn dominant patterns from the most frequent yaw angles and velocity ranges, as induced by their natural distribution priors. This phenomenon adversely affects the learning of less frequent attribute values, thereby impairing overall detection performance for uncommon orientations and motion states.
+
+
+\subsubsection{Ground Truth Denoising}
+Our denoising process consists of two key components: (1) \textbf{Noise Rotation (NR)}, which ensures that the perturbed points remain within the ground truth bounding box by applying rotation-invariant transformations; and (2) \textbf{Noise Constraint (NC)}, which restricts the added noise through geometric optimization to maintain maximal proximity between the noisy box and its corresponding ground truth. We systematically investigate the individual and combined effects of these components on model performance.
+
+
+\begin{table}[t]
+	\caption{Ablation Study of Different Model Components}
+	\label{tab:ablation_3}
+	\centering
+	\begin{tabular}{cc|cccc}
+		\toprule
+		NR & NC & mAP$\uparrow$ & NDS$\uparrow$ & mATE$\downarrow$ & mASE$\downarrow$ \\
+		\midrule
+		& & 0.493 & 0.580  & 0.577 & 0.247 \\
+		\checkmark & & 0.501 & 0.587  & 0.544 & 0.246 \\
+		& \checkmark& 0.499 & 0.583 & 0.561 & 0.246 \\
+		\checkmark &\checkmark & \textbf{0.504} & \textbf{0.593} & \textbf{0.534} & \textbf{0.244}  \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+As demonstrated in Table~\ref{tab:ablation_3}, the noise rotation strategy exhibits superior effectiveness compared to the noise constraint approach. We attribute this advantage to two key properties of noise rotation: 
+(1) \textbf{Geometric Validity} -- It guarantees that all perturbed points remain strictly within the ground truth bounding boxes; 
+(2) \textbf{Dimensional Balance} -- By considering rotational invariance, it mitigates the inherent bias where length (typically $\geq$ width) causes disproportionate x-axis shifts compared to y-axis displacements; 
+In contrast, noise constraint demonstrates relatively limited impact as we observe that erroneous correspondence cases (the primary target of constraint optimization) occur with low frequency in practice. Notably, the combined integration of both noise rotation and noise constraint modules achieves a consistent performance gain, yielding a **1.3\%** improvement in NDS compared to baseline configurations.
+
+\section{Conclusion}
+This paper presents a robust framework for multi-view 3D object detection that addresses two critical limitations in existing approaches: the static nature of reference points and the correspondence confusion in ground truth denoising. Our dynamic geometric-aware reference points mechanism enables hierarchical representation updates across decoder layers by incorporating both positional and dimensional attributes, while the spatially-adaptive denoising approach constrains noise magnitudes according to GT spatial distributions. Extensive experiments on the nuScenes benchmark validate the effectiveness of our method, achieving a 1.7\% improvement in NDS over StreamPETR. The key innovations include: (1) a transformation from static spatial priors to adaptive geometric representations that progressively align with target objects during decoding, and (2) a spatially-adaptive denoising strategy that guarantees dimensional noise consistency, bounding box containment, and minimum distance preservation. These technical advancements not only establish new state-of-the-art performance among camera-based methods but also provide valuable insights for future research in temporal modeling and multi-view 3D perception.
+
+\begin{thebibliography}{1}
+\bibliographystyle{IEEEtran}
+
+\bibitem{nuscenes}
+H. Caesar et al., ``nuScenes: A Multimodal Dataset for Autonomous Driving,`` 2020 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), Seattle, WA, USA, 2020, pp. 11618-11628. 
+
+\bibitem{streampetr}
+S.~Wang, Y.~Liu, T.~Wang, et al., ``Exploring object-centric temporal modeling for efficient multi-view 3D object detection,'' in \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}, 2023, pp. 3621--3631. Univ. Press, 1954.
+
+\bibitem{far3D}
+X.~Jiang, S.~Li, Y.~Liu, et al. ``Far3d: Expanding the horizon for surround-view 3d object detection``[C]//Proceedings of the AAAI conference on artificial intelligence. 2024, 38(3): 2561-2569.
+
+\bibitem{DD3D}
+Dennis Park, Rares Ambrus, Vitor Guizilini, Jie Li, and Adrien Gaidon. Is pseudo-lidar needed for monocular 3d object detection? In Proceedings of the IEEE/CVF International Conference on Computer Vision, pages 3142–3152, 2021. 1, 7
+
+\bibitem{fcos3D}
+Wang Tai, Zhu Xinge, Pang Jiangmiao, and Lin Dahua. FCOS3D: Fully convolutional one-stage monocular 3d object detection. In Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV) Workshops, 2021. 1, 5, 6
+
+
+\bibitem{detr}
+Carion N, Massa F, Synnaeve G, et al. End-to-end object detection with transformers[C]//European conference on computer vision. Cham: Springer International Publishing, 2020: 213-229.
+
+\bibitem{deformable-detr}
+Zhu X, Su W, Lu L, et al. Deformable detr: Deformable transformers for end-to-end object detection[J]. arXiv preprint arXiv:2010.04159, 2020.
+
+\bibitem{dn-detr}
+Li F, Zhang H, Liu S, et al. Dn-detr: Accelerate detr training by introducing query denoising[C]//Proceedings of the IEEE/CVF conference on computer vision and pattern recognition. 2022: 13619-13627.
+
+\bibitem{dino}
+Zhang H, Li F, Liu S, et al. Dino: Detr with improved denoising anchor boxes for end-to-end object detection[J]. arXiv preprint arXiv:2203.03605, 2022.
+
+\bibitem{anchor-detr}
+Wang Y, Zhang X, Yang T, et al. Anchor detr: Query design for transformer-based detector[C]//Proceedings of the AAAI conference on artificial intelligence. 2022, 36(3): 2567-2575.
+
+\bibitem{dab-detr}
+Liu S, Li F, Zhang H, et al. Dab-detr: Dynamic anchor boxes are better queries for detr[J]. arXiv preprint arXiv:2201.12329, 2022.
+
+\bibitem{lss}
+Philion J, Fidler S. Lift, splat, shoot: Encoding images from arbitrary camera rigs by implicitly unprojecting to 3d[C]//European conference on computer vision. Cham: Springer International Publishing, 2020: 194-210.
+
+\bibitem{detr3d}
+Wang Y, Guizilini V C, Zhang T, et al. Detr3d: 3d object detection from multi-view images via 3d-to-2d queries[C]//Conference on robot learning. PMLR, 2022: 180-191.
+
+\bibitem{petr}
+Liu Y, Wang T, Zhang X, et al. Petr: Position embedding transformation for multi-view 3d object detection[C]//European conference on computer vision. Cham: Springer Nature Switzerland, 2022: 531-548.
+
+\bibitem{petrv2}
+Liu Y, Yan J, Jia F, et al. Petrv2: A unified framework for 3d perception from multi-camera images[C]//Proceedings of the IEEE/CVF international conference on computer vision. 2023: 3262-3272.
+
+\bibitem{bevdet}
+Huang J, Huang G, Zhu Z, et al. Bevdet: High-performance multi-camera 3d object detection in bird-eye-view[J]. arXiv preprint arXiv:2112.11790, 2021.
+
+\bibitem{bevdet4d}
+Huang J, Huang G. Bevdet4d: Exploit temporal cues in multi-camera 3d object detection[J]. arXiv preprint arXiv:2203.17054, 2022.
+
+\bibitem{bevdepth}
+Li Y, Ge Z, Yu G, et al. Bevdepth: Acquisition of reliable depth for multi-view 3d object detection[C]//Proceedings of the AAAI conference on artificial intelligence. 2023, 37(2): 1477-1485.
+
+\bibitem{bevformer}
+Li Z, Wang W, Li H, et al. Bevformer: learning bird's-eye-view representation from lidar-camera via spatiotemporal transformers[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024.
+
+\bibitem{conditional detr}
+Meng D, Chen X, Fan Z, et al. Conditional detr for fast training convergence[C]//Proceedings of the IEEE/CVF international conference on computer vision. 2021: 3651-3660.
+
+\bibitem{resnet}
+He K, Zhang X, Ren S, et al. Deep residual learning for image recognition[C]//Proceedings of the IEEE conference on computer vision and pattern recognition. 2016: 770-778.
+
+\bibitem{v299}
+Lee Y, Hwang J, Lee S, et al. An energy and GPU-computation efficient backbone network for real-time object detection[C]//Proceedings of the IEEE/CVF conference on computer vision and pattern recognition workshops. 2019: 0-0.
+
+\bibitem{imagenet}
+Deng J, Dong W, Socher R, et al. Imagenet: A large-scale hierarchical image database[C]//2009 IEEE conference on computer vision and pattern recognition. Ieee, 2009: 248-255.
+
+\bibitem{dd3d}
+Park D, Ambrus R, Guizilini V, et al. Is pseudo-lidar needed for monocular 3d object detection?[C]//Proceedings of the IEEE/CVF international conference on computer vision. 2021: 3142-3152.
+
+\bibitem{adamw}
+Loshchilov I, Hutter F. Decoupled weight decay regularization[J]. arXiv preprint arXiv:1711.05101, 2017.
+
+\bibitem{cbgs}
+Zhu B, Jiang Z, Zhou X, et al. Class-balanced grouping and sampling for point cloud 3d object detection[J]. arXiv preprint arXiv:1908.09492, 2019.
+
+\bibitem{bevpoolv2}
+Huang J, Huang G. Bevpoolv2: A cutting-edge implementation of bevdet toward deployment[J]. arXiv preprint arXiv:2211.17111, 2022.
+
+\bibitem{solofusion}
+Park J, Xu C, Yang S, et al. Time will tell: New outlooks and a baseline for temporal multi-view 3d object detection[J]. arXiv preprint arXiv:2210.02443, 2022.
+
+\bibitem{videobev}
+Han C, Yang J, Sun J, et al. Exploring recurrent long-term temporal fusion for multi-view 3d perception[J]. IEEE Robotics and Automation Letters, 2024, 9(7): 6544-6551.
+
+\bibitem{sparse4dv2}
+Lin X, Lin T, Pei Z, et al. Sparse4d v2: Recurrent temporal fusion with sparse model[J]. arXiv preprint arXiv:2305.14018, 2023.
+
+\bibitem{sparsebev}
+Liu H, Teng Y, Lu T, et al. Sparsebev: High-performance sparse 3d object detection from multi-camera videos[C]//Proceedings of the IEEE/CVF international conference on computer vision. 2023: 18580-18590.
+
+\bibitem{bevsteoro}
+Li Y, Bao H, Ge Z, et al. Bevstereo: Enhancing depth estimation in multi-view 3d object detection with temporal stereo[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2023, 37(2): 1486-1494.
+
+\bibitem{fbbev}
+Li Z, Yu Z, Wang W, et al. Fb-bev: Bev representation from forward-backward view transformations[C]//Proceedings of the IEEE/CVF International Conference on Computer Vision. 2023: 6919-6928.
+
+\bibitem{bevformerv2}
+Yang C, Chen Y, Tian H, et al. Bevformer v2: Adapting modern image backbones to bird's-eye-view recognition via perspective supervision[C]//Proceedings of the IEEE/CVF conference on computer vision and pattern recognition. 2023: 17830-17839.
+
+\bibitem{transformer}
+Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need[J]. Advances in neural information processing systems, 2017, 30.
+
+\bibitem{fpn}
+Lin T Y, Dollár P, Girshick R, et al. Feature pyramid networks for object detection[C]//Proceedings of the IEEE conference on computer vision and pattern recognition. 2017: 2117-2125.
+
+\bibitem{vit}
+Dosovitskiy A, Beyer L, Kolesnikov A, et al. An image is worth 16x16 words: Transformers for image recognition at scale[J]. arXiv preprint arXiv:2010.11929, 2020.
+
+\bibitem{object365}
+Shao S, Li Z, Zhang T, et al. Objects365: A large-scale, high-quality dataset for object detection[C]//Proceedings of the IEEE/CVF international conference on computer vision. 2019: 8430-8439.
+
+\bibitem{coco}
+Lin T Y, Maire M, Belongie S, et al. Microsoft coco: Common objects in context[C]//European conference on computer vision. Cham: Springer International Publishing, 2014: 740-755.
+
+\bibitem{fcos3d}
+Wang T, Zhu X, Pang J, et al. Fcos3d: Fully convolutional one-stage monocular 3d object detection[C]//Proceedings of the IEEE/CVF international conference on computer vision. 2021: 913-922.
+
+\bibitem{convnextb}
+Liu Z, Mao H, Wu C Y, et al. A convnet for the 2020s[C]//Proceedings of the IEEE/CVF conference on computer vision and pattern recognition. 2022: 11976-11986.
+
+\end{thebibliography}
+
+
+
+
+\newpage
+
+	\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{zty}}]{Tingyu Zhang}
+	Tingyu Zhang received the B.Sc. degree in Mathematics and Statistics from the Nanjing University of Information Science and Technology, Nanjing, China,
+	in 2019. He is currently pursuing the Ph.D. degree
+	in computer science and technology with Jilin University,
+	Changchun. His current research interests
+	include intelligent vehicles, point cloud analysis and 3D object detection.\end{IEEEbiography}
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{yxy}}]{Xinyu Yang}
+	Xinyu Yang received her master's degree in computer technique from Jilin University of science and technology. Her research interests include vehicular networks and intelligent driving, especially for privacy protection. She currently works for China Automotive Innovation Corporation.\end{IEEEbiography}
+
+
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{lgz}}]{Zhigang Liang}
+	Zhigang Liang graduated from Jilin University with a bachelor's degree in Engineering mechanics in 2019. He is currently pursuing a PhD in Computer Science and Technology at Jilin University in Changchun. His current research interests include self-driving car digital twin testing and intelligent transportation.\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{yyz}}]{Yanzhao Yang}
+	Yanzhao Yang received his master's degree from Jilin University in 2011, major in Computer Science and Technology. He is currently pursuing the Ph.D degree in computer science and Technology with Jilin University, Changchun. His current research interests include intelligent vehicles, Physical Model of ADAS sensor and machine learning.\end{IEEEbiography}
+
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{wj}}]{Jian Wang}
+	Jian Wang received the B.Sc., M.Sc., and Ph.D.
+	degrees in computer science from Jilin University,
+	Changchun, China, in 2004, 2007, and 2011, respectively.
+	He is currently a Professor with the College of
+	Computer Science and Technology, Jilin University.
+	He has published over 60 articles in international
+	journals. His research interests include wireless communication
+	and vehicular networks, especially for
+	network security and privacy protection.\end{IEEEbiography}
+
+
+
+
+\vfill
+
+\end{document}
+
+

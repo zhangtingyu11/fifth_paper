@@ -1,0 +1,202 @@
+\relax 
+\citation{streampetr,bevdepth,far3D,fbbev}
+\citation{transformer}
+\citation{nuscenes}
+\citation{fcos3D,DD3D}
+\citation{lss}
+\citation{petr,petrv2,streampetr}
+\citation{detr}
+\citation{streampetr}
+\citation{streampetr}
+\citation{detr}
+\citation{dab-detr}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\citation{dn-detr,petrv2}
+\citation{lss}
+\citation{bevdet}
+\citation{bevpoolv2}
+\citation{bevdepth}
+\citation{bevsteoro}
+\citation{fbbev}
+\citation{bevdet4d}
+\citation{bevformer}
+\citation{bevformerv2}
+\citation{solofusion}
+\citation{videobev}
+\citation{detr3d}
+\citation{sparsebev}
+\citation{petr}
+\citation{petrv2}
+\citation{streampetr}
+\citation{sparse4dv2}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Multi-View 3D object detection}{2}{}\protected@file@percent }
+\citation{detr}
+\citation{dab-detr}
+\citation{dn-detr}
+\citation{deformable-detr}
+\citation{conditional detr}
+\citation{dino}
+\citation{dn-detr}
+\citation{dino}
+\citation{petrv2}
+\citation{far3D}
+\citation{fpn}
+\citation{streampetr}
+\citation{streampetr}
+\citation{streampetr}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}DETR-bsaed 2D object detection}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Ground Truth denoising technique}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Methods}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Overview}{3}{}\protected@file@percent }
+\newlabel{sec:overview}{{\mbox  {III-A}}{3}{}{subsection.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Dynamic 3D Query}{3}{}\protected@file@percent }
+\newlabel{sec:dynamic_query}{{\mbox  {III-B}}{3}{}{subsection.3.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Our model follows the StreamPETR~\cite  {streampetr} pipeline, where multi-view images are processed through a backbone network and Feature Pyramid Network (FPN) to extract multi-scale features, which are then fed simultaneously into 2D and 3D detection heads for respective supervision. For 3D detection, historical features are retrieved from the memory queue for computation, with current results subsequently pushed back into the queue for future iterations (detailed 3D detection architecture discussed in Section~\ref {sec:dynamic_query} and Section~\ref {sec:dynamic_denoising}).}}{4}{}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:overview}{{1}{4}{}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Process of Dynamic Noise Generation.}}{4}{}\protected@file@percent }
+\newlabel{fig:constraint}{{2}{4}{}{figure.2}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Dynamic Geometric-Aware Reference Points Updating}}{5}{}\protected@file@percent }
+\newlabel{alg:3D_detection_head}{{1}{5}{}{algorithm.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Dynamic GT Denoising}{5}{}\protected@file@percent }
+\newlabel{sec:dynamic_denoising}{{\mbox  {III-C}}{5}{}{subsection.3.3}{}}
+\citation{nuscenes}
+\newlabel{fig:sub_a}{{3a}{6}{}{subfigure.3.1}{}}
+\newlabel{sub@fig:sub_a}{{(a)}{a}}
+\newlabel{fig:sub_b}{{3b}{6}{}{subfigure.3.2}{}}
+\newlabel{sub@fig:sub_b}{{(b)}{b}}
+\newlabel{fig:sub_c}{{3c}{6}{}{subfigure.3.3}{}}
+\newlabel{sub@fig:sub_c}{{(c)}{c}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Problems of original (green dashed) denoising mechanisms in BEV space. Red dashed: GT box; Blue point: GT center; Red points: noisy references.}}{6}{}\protected@file@percent }
+\newlabel{fig:denosing_problem}{{3}{6}{}{figure.3}{}}
+\@writefile{lof}{\contentsline {subfigure}{\numberline{(a)}{\ignorespaces {}}}{6}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {subfigure}{\numberline{(b)}{\ignorespaces {}}}{6}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {subfigure}{\numberline{(c)}{\ignorespaces {}}}{6}{}\protected@file@percent }
+\newlabel{verification_1}{{2}{6}{}{equation.2}{}}
+\newlabel{verification_2}{{3}{6}{}{equation.3}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Rotation-Aware GT Denoising with Proper Constraints}}{6}{}\protected@file@percent }
+\newlabel{alg:corrected_denoising}{{2}{6}{}{algorithm.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Experiment}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Dataset and Evaluation Metrics}{6}{}\protected@file@percent }
+\citation{resnet}
+\citation{resnet}
+\citation{v299}
+\citation{vit}
+\citation{streampetr}
+\citation{imagenet}
+\citation{nuscenes}
+\citation{dd3d}
+\citation{vit}
+\citation{bevformerv2}
+\citation{object365}
+\citation{coco}
+\citation{adamw}
+\citation{streampetr}
+\citation{cbgs}
+\citation{streampetr}
+\citation{streampetr}
+\citation{bevformer}
+\citation{bevdepth}
+\citation{bevpoolv2}
+\citation{solofusion}
+\citation{videobev}
+\citation{sparse4dv2}
+\citation{streampetr}
+\citation{sparsebev}
+\citation{streampetr}
+\citation{sparsebev}
+\citation{bevdepth}
+\citation{solofusion}
+\citation{solofusion}
+\citation{streampetr}
+\citation{sparse4dv2}
+\citation{far3D}
+\citation{streampetr}
+\citation{vit}
+\citation{coco}
+\citation{object365}
+\citation{fcos3d}
+\citation{vit}
+\citation{coco}
+\citation{object365}
+\citation{fcos3d}
+\citation{convnextb}
+\citation{imagenet}
+\citation{dd3d}
+\citation{convnextb}
+\citation{imagenet}
+\citation{dd3d}
+\citation{streampetr}
+\citation{sparsebev}
+\citation{v299}
+\citation{dd3d}
+\citation{v299}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Comparison on the nuScenes val set. ViT-L~\cite  {vit} is pretrained on COCO~\cite  {coco} and Objects365~\cite  {object365}. * The backbone benefits from perspective pretraining~\cite  {fcos3d}.}}{7}{}\protected@file@percent }
+\newlabel{tab:nuscenes_val}{{I}{7}{}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Implementation Details}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Main Results}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Ablation Studies}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}1}Baseline}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}2}Different Components of the pipeline}{7}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Comparison on the nuScenes test set. ConvNeXt-B~\cite  {convnextb} is pretrained on ImageNet-22K~\cite  {imagenet}, while V2-99 is initialized from a DD3D~\cite  {dd3d} backbone. The listed methods do not use future frames during training or testing.}}{8}{}\protected@file@percent }
+\newlabel{tab:nuscenes_test}{{II}{8}{}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Ablation Study of Different Model Components}}{8}{}\protected@file@percent }
+\newlabel{tab:ablation_1}{{III}{8}{}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Ablation Study of Dynamic Query Components}}{8}{}\protected@file@percent }
+\newlabel{tab:ablation_2}{{IV}{8}{}{table.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}3}The dynamic query components}{8}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Ablation Study of Different Model Components}}{8}{}\protected@file@percent }
+\newlabel{tab:ablation_3}{{V}{8}{}{table.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}4}Ground Truth Denoising}{8}{}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibcite{nuscenes}{1}
+\bibcite{streampetr}{2}
+\bibcite{far3D}{3}
+\bibcite{DD3D}{4}
+\bibcite{fcos3D}{5}
+\bibcite{detr}{6}
+\bibcite{deformable-detr}{7}
+\bibcite{dn-detr}{8}
+\bibcite{dino}{9}
+\bibcite{anchor-detr}{10}
+\bibcite{dab-detr}{11}
+\bibcite{lss}{12}
+\bibcite{detr3d}{13}
+\bibcite{petr}{14}
+\bibcite{petrv2}{15}
+\bibcite{bevdet}{16}
+\bibcite{bevdet4d}{17}
+\bibcite{bevdepth}{18}
+\bibcite{bevformer}{19}
+\bibcite{conditional detr}{20}
+\bibcite{resnet}{21}
+\bibcite{v299}{22}
+\bibcite{imagenet}{23}
+\bibcite{dd3d}{24}
+\bibcite{adamw}{25}
+\bibcite{cbgs}{26}
+\bibcite{bevpoolv2}{27}
+\bibcite{solofusion}{28}
+\bibcite{videobev}{29}
+\bibcite{sparse4dv2}{30}
+\bibcite{sparsebev}{31}
+\bibcite{bevsteoro}{32}
+\bibcite{fbbev}{33}
+\bibcite{bevformerv2}{34}
+\bibcite{transformer}{35}
+\bibcite{fpn}{36}
+\bibcite{vit}{37}
+\bibcite{object365}{38}
+\bibcite{coco}{39}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Conclusion}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{9}{}\protected@file@percent }
+\bibcite{fcos3d}{40}
+\bibcite{convnextb}{41}
+\@writefile{toc}{\contentsline {section}{Biographies}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Tingyu Zhang}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Xinyu Yang}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Zhigang Liang}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Yanzhao Yang}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Jian Wang}{10}{}\protected@file@percent }
+\gdef \@abspage@last{10}
